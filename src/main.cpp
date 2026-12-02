@@ -3,7 +3,7 @@
 #include <vector>
 #include <iterator>
 #include <cstdlib>
-
+using namespace std;
 enum class TokenType {
     LBrace, RBrace, LBracket, RBracket, Colon, Comma,
     String, Number, True, False, Null, End
@@ -24,49 +24,69 @@ const char* NAME[] = {
 std::vector<Token> tokenize(const std::string& in) {
     std::vector<Token> tokens;
 Token token;
-    for(size_t  i=0;i<in.size();i++){
-if(in[i]=='{'){
+size_t i=0;
+    while(i<in.size()){
+char c=in[i];
+if(c=='{'){
 token.type=TokenType::LBrace;
 token.text="{";
 token.pos=i;
 tokens.push_back(token);
+
 }
-if(in[i]=='}'){
+else if(c=='}'){
 token.type=TokenType::RBrace;
 token.text="}";
 token.pos=i;
 tokens.push_back(token);
+
 }
-if(in[i]=='['){
+else if(c=='['){
 token.type=TokenType::LBracket;
 token.text="[";
 token.pos=i;
 tokens.push_back(token);
 }
-if(in[i]==','){
+else if(c==','){
 token.type=TokenType::Comma;
 token.text=",";
 token.pos=i;
 tokens.push_back(token);
 }
-if(in[i]==']'){
+else if(c==']'){
 token.type=TokenType::RBracket;
 token.text="]";
 token.pos=i;
 tokens.push_back(token);
 }
-if(in[i]==':'){
+else if(c==':'){
 token.type=TokenType::Colon;
 token.text=":";
 token.pos=i;
 tokens.push_back(token);
 }
-
+else if(c=='"'){
+size_t  start=i,j=i+1;
+while(in[j]!='"'){
+j+=1;
+if(j==in.size()){
+cout<<"源字符串有错误"<<endl;
+return { };
+}
+}
+token.type=TokenType::String;
+token.text=in.substr(start+1,j-start-1);
+token .pos=start;
+tokens.push_back(token);
+i=j+1;
+continue;
+}
+i++;
 }
 Token endTok;
 endTok.type = TokenType::End;
 endTok.text = "";
-endTok.pos = in.size()-1;
+endTok.pos = in.size();
 tokens.push_back(endTok);
 
     return tokens;
