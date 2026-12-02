@@ -3,6 +3,7 @@
 #include <vector>
 #include <iterator>
 #include <cstdlib>
+#include<cctype>
 using namespace std;
 enum class TokenType {
     LBrace, RBrace, LBracket, RBracket, Colon, Comma,
@@ -79,6 +80,16 @@ token.text=in.substr(start+1,j-start-1);
 token .pos=start;
 tokens.push_back(token);
 i=j+1;
+continue;
+}
+else if(c=='-'||isdigit(c)){
+size_t start=i;
+if(c=='-')i++;
+while(i<in.size()&&isdigit(in[i]))i++;
+token.type=TokenType::Number ;
+token.text=in.substr(start,i-start);
+token .pos=start;
+tokens.push_back(token);
 continue;
 }
 i++;
