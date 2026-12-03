@@ -4,11 +4,32 @@
 #include <iterator>
 #include <cstdlib>
 #include<cctype>
+#include <memory>
 using namespace std;
 enum class TokenType {
     LBrace, RBrace, LBracket, RBracket, Colon, Comma,
     String, Number, True, False, Null, End
 };
+struct JsonValue;
+using JsonValuePtr = std::shared_ptr<JsonValue>;
+
+struct JsonValue {
+    enum class Kind { Null, Bool, Number, String, Array, Object };
+
+    Kind        kind   = Kind::Null;
+    bool        boolean = false;
+    double      number  = 0.0;
+    std::string str;
+
+    std::vector<JsonValuePtr> elements;                          // Array 用
+    std::vector<std::pair<std::string, JsonValuePtr>> members;   // Object 用
+};
+//Kind kind;                    // 标记：这个节点是哪一种值
+//bool boolean;                 // ┐
+//double number;              // │ 三个字段里同一时刻只有一个有意义
+//std::string str;                  // ┘
+//std::vector<JsonValuePtr> elements;                        // Array 的子节点
+//std::vector<std::pair<std::string, JsonValuePtr>> members; // Object 的键值对
 
 struct Token {
     TokenType type;
@@ -133,10 +154,55 @@ void dump(const std::vector<Token>& ts) {
     for (auto& t : ts)
         std::cout << NAME[(int)t.type] << " '" << t.text << "' @" << t.pos << "\n";
 }
+void print_value(const JsonValuePtr &v,int indent ){
+string pad(indent,' ');
+switch(v->kind){
+case  JsonValue ::Kind ::Null: cout<<"Null\n";return;
+case  JsonValue ::Kind ::Bool : cout<<"Bool("<<(v->boolean?"true":"false")<<")\n";return;
+case  JsonValue ::Kind ::String : cout<<"String(\""<<v->str<<"\")\n";return;
+case JsonValue::Kind::Number: cout<<"Number("<<v->number<<")\n";return;
+case JsonValue::Kind::Array:
+cout<<"Array\n";
+for(auto& e:v->elements){
+cout<<pad<<"  ";
+print_value(e,indent+2);
+}
+return;
+case JsonValue::Kind::Object:
+        std::cout << "Object\n";
+        for (auto& m : v->members) {
+            std::cout << pad << "  \"" << m.first << "\": ";
+            print_value(m.second, indent + 2);
+        }
+        return;
+
+}
+
+}
 
 int main() {
-    std::string s((std::istreambuf_iterator<char>(std::cin)),
-                   std::istreambuf_iterator<char>());
-    dump(tokenize(s));
+   
+   // dump(tokenize(s));
+
+auto num1=make_shared<JsonValue>(); //1.造出来
+num1->kind=JsonValue::Kind::Number;//2. 说明是哪种值
+num1->number=1;//填内容
+
+auto b1=make_shared<JsonValue>(); //1.造出来
+b1->kind=JsonValue::Kind::Bool;//2. 说明是哪种值
+b1->boolean=true;//填内容
+auto nl=make_shared<JsonValue>(); //1.造出来
+ 
+ auto arr=make_shared<JsonValue>(); //1.造出来
+arr->kind=JsonValue::Kind::Array ;//2. 说明是哪种值
+arr->elements.push_back(b1);
+ arr->elements.push_back(nl);
+ auto root=make_shared<JsonValue>(); //1.造出来
+root->kind=JsonValue::Kind::Object ;//2. 说明是哪种值
+root->members.push_back({"a",num1});
+root->members.push_back({"b",arr});
+
+print_value(root,0);
+
     return 0;
 }
