@@ -68,10 +68,10 @@ tokens.push_back(token);
 }
 else if(c=='"'){
 size_t  start=i,j=i+1;
-while(in[j]!='"'){
+while(j < in.size() && in[j]!='"'){
 j+=1;
 if(j==in.size()){
-cout<<"源字符串有错误"<<endl;
+cout<<"unterminated string at："<<start<<endl;
 return { };
 }
 }
@@ -89,6 +89,30 @@ while(i<in.size()&&isdigit(in[i]))i++;
 token.type=TokenType::Number ;
 token.text=in.substr(start,i-start);
 token .pos=start;
+tokens.push_back(token);
+continue;
+}
+else if(isalpha(c)){
+size_t start =i;
+while(i<in.size()&&isalpha(in[i]))i++;
+token .pos=start;
+string word=in.substr(start,i-start);
+if(word=="true"){
+token.type=TokenType::True ;
+token.text=word;
+}
+else if(word=="false"){
+token.type=TokenType::False ;
+token.text=word;
+}
+else if(word=="null"){
+token.type=TokenType::Null ;
+token.text=word;
+}
+else{
+cout<<"unknown keyword:"<<word<<endl;
+return {};
+}
 tokens.push_back(token);
 continue;
 }
